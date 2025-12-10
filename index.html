@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Asistente Agrícola Inteligente</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f3f7f5;
+      color: #123524;
+    }
+
+    header {
+      background: #1b5e20;
+      color: white;
+      padding: 1rem 1.2rem 0.9rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    header p {
+      margin: 0.4rem 0 0;
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+
+    main {
+      padding: 0.9rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* En pantallas grandes, dos columnas */
+    @media (min-width: 900px) {
+      main {
+        display: grid;
+        grid-template-columns: 1.6fr 1.2fr;
+        align-items: flex-start;
+      }
+    }
+
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+      padding: 1rem 1rem 1.1rem;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .card h2 span.icon {
+      font-size: 1.2rem;
+    }
+
+    .card p.description {
+      margin-top: 0;
+      margin-bottom: 0.6rem;
+      font-size: 0.85rem;
+      color: #4f5b62;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #1b5e20;
+    }
+
+    .step-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #558b2f;
+      margin-bottom: 0.1rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      flex: 1 1 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: transform 0.07s ease, box-shadow 0.1s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    /* En pantallas medianas, algunos botones en la misma fila */
+    @media (min-width: 520px) {
+      .btn-group .btn-half {
+        flex: 1 1 calc(50% - 0.3rem);
+      }
+    }
+
+    .btn-primary {
+      background: #2e7d32;
+      color: white;
+      box-shadow: 0 2px 5px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-secondary {
+      background: #e0f2f1;
+      color: #004d40;
+      box-shadow: 0 2px 5px rgba(0, 77, 64, 0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      box-shadow: none;
+    }
+
+    .btn[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn span.icon {
+      font-size: 1.1rem;
+    }
+
+    .section {
+      margin-bottom: 0.8rem;
+    }
+
+    video, canvas, img {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 0.8rem;
+      background: #eceff1;
+      object-fit: cover;
+    }
+
+    #photoPreview {
+      min-height: 160px;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      margin-top: 0.35rem;
+      color: #455a64;
+    }
+
+    .status strong {
+      color: #2e7d32;
+    }
+
+    .output-box {
+      background: #f9fafb;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.7rem;
+      font-size: 0.83rem;
+      border: 1px solid #e0e0e0;
+      white-space: pre-line;
+      min-height: 3rem;
+    }
+
+    .tag, .pill {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-top: 0.4rem;
+    }
+
+    .tag {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .pill {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.8rem;
+      font-size: 0.75rem;
+      color: #78909c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TERRA SMART</h1>
+    <p></p>
+  </header>
+
+  <main>
+    <!-- COLUMNA IZQUIERDA: CÁMARA & ANÁLISIS -->
+    <section class="card">
+      <h2><span class="icon">📷</span> Escanear planta con la cámara</h2>
+      <p class="description">
+        Sigue los pasos en orden para tomar la foto de tu planta y preparar el análisis.
+      </p>
+
+      <div class="section">
+        <div class="step-label">Paso 1 · Encender cámara</div>
+        <div class="btn-group">
+          <button id="btnStartCamera" class="btn btn-primary">
+            <span class="icon">▶️</span> Encender cámara
+          </button>
+        </div>
+        <p id="cameraStatus" class="status"></p>
+      </div>
+
+      <div class="section">
+        <div class="step-label">Paso 2 · Tomar foto de la planta</div>
+        <div class="btn-group">
+          <button id="btnCapture" class="btn btn-secondary btn-half" disabled>
+            <span class="icon">📸</span> Tomar foto
+          </button>
+        </div>
+        <video id="video" autoplay playsinline style="display:none;"></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <img id="photoPreview" alt="Vista previa de la planta" />
+        <p class="status" id="photoStatus"></p>
+      </div>
+
+      <div class="section">
+        <div class="step-label">Paso 3 · Analizar la planta (demo)</div>
+        <div class="btn-group">
+          <button id="btnAnalyze" class="btn btn-primary" disabled>
+            <span class="icon">🔍</span> Analizar foto con IA
+          </button>
+
+        </div>
+        <div class="output-box" id="analysisOutput">
+          Aquí aparecerá el resultado del análisis de la planta.
+        </div>
+        <span class="pill">Por ahora es una simulación. Luego se conectará a una IA real 🤖</span>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: UBICACIÓN & CONDICIONES -->
+    <section class="card">
+      <h2><span class="icon">📍</span> Ubicación y entorno del cultivo</h2>
+      <p class="description">
+        Usa el GPS del teléfono para ubicar tu siembra y más adelante conectar clima y sensores.
+      </p>
+
+      <div class="section">
+        <div class="step-label">Paso 4 · Obtener ubicación</div>
+        <div class="btn-group">
+          <button id="btnGetLocation" class="btn btn-primary">
+            <span class="icon">🌎</span> Obtener mi ubicación
+          </button>
+        </div>
+        <p class="status" id="locationStatus"></p>
+        <div class="output-box" id="locationOutput">
+          Coordenadas y datos básicos aparecerán aquí.
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Datos del entorno (demo)</div>
+        <div class="output-box" id="environmentOutput">
+          Aquí se mostrarán, en el futuro:
+          - Clima en tiempo real 🌦️  
+          - Recomendaciones de riego y cuidado  
+          - Datos del robot (pH, humedad, cámara)
+        </div>
+        <span class="tag">Preparado para integrar robot monitor y APIs de clima</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Prototipo web inicial · Optimizado para teléfonos · Luego conectaremos IA, clima y robot agrícola.
+  </footer>
+
+  <script>
+  // 👇 URL de tu backend (local ahora, luego será la de Render)
+  const API_BASE = "http://localhost:3000";
+
+  // --- ELEMENTOS DEL DOM ---
+  const btnStartCamera = document.getElementById("btnStartCamera");
+  const btnCapture = document.getElementById("btnCapture");
+  const btnAnalyze = document.getElementById("btnAnalyze");
+  const cameraStatus = document.getElementById("cameraStatus");
+  const photoStatus = document.getElementById("photoStatus");
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const photoPreview = document.getElementById("photoPreview");
+  const analysisOutput = document.getElementById("analysisOutput");
+
+  const btnGetLocation = document.getElementById("btnGetLocation");
+  const locationStatus = document.getElementById("locationStatus");
+  const locationOutput = document.getElementById("locationOutput");
+  const environmentOutput = document.getElementById("environmentOutput");
+
+  let stream = null;
+  let lastPhotoDataUrl = null;
+
+  // --- MANEJO DE CÁMARA ---
+  btnStartCamera.addEventListener("click", async () => {
+    cameraStatus.textContent = "Abriendo la cámara... acepta el permiso en tu teléfono.";
+    photoStatus.textContent = "";
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } }, // cámara trasera si existe
+        audio: false
+      });
+
+      video.srcObject = stream;
+      video.style.display = "block";
+      cameraStatus.innerHTML = "<strong>Cámara encendida.</strong> Apunta a la planta y luego toca 'Tomar foto'.";
+      btnCapture.disabled = false;
+    } catch (err) {
+      console.error("Error al acceder a la cámara:", err);
+      cameraStatus.textContent =
+        "No se pudo usar la cámara. Revisa los permisos o abre la página con conexión segura (HTTPS).";
+    }
+  });
+
+  btnCapture.addEventListener("click", () => {
+    if (!stream) {
+      photoStatus.textContent = "Primero toca 'Encender cámara'.";
+      return;
+    }
+
+    const videoTrack = stream.getVideoTracks()[0];
+    const settings = videoTrack.getSettings();
+    const width = settings.width || 640;
+    const height = settings.height || 480;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, width, height);
+
+    const dataUrl = canvas.toDataURL("image/jpeg");
+    lastPhotoDataUrl = dataUrl;
+    photoPreview.src = dataUrl;
+    photoStatus.innerHTML = "✅ Foto tomada. Ahora puedes tocar 'Analizar foto (demo)'.";
+    btnAnalyze.disabled = false;
+  });
+
+// --- DEMO: análisis de planta sin IA, 20 mensajes predefinidos en JSON ---
+const DEMO_ANALYSES = [
+  {
+    estado_general: "saludable",
+    nivel_sequedad: 15,
+    nivel_manchas_hojas: 5,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_intenso",
+    descripcion_visual: "Hojas verdes, firmes y con buena turgencia general.",
+    posibles_problemas: ["Sin problemas evidentes en esta etapa."],
+    acciones_inmediatas: "Mantener el mismo patrón de riego y exposición solar.",
+    recomendaciones_cuidado: "Continuar con riego regular y fertilización balanceada cada 4–6 semanas.",
+    nivel_confianza: 90
+  },
+  {
+    estado_general: "saludable",
+    nivel_sequedad: 20,
+    nivel_manchas_hojas: 10,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_claro",
+    descripcion_visual: "Planta con follaje abundante y color verde claro uniforme.",
+    posibles_problemas: ["Ligero estrés por calor en horas de máximo sol."],
+    acciones_inmediatas: "Revisar que el sustrato drene bien y no se encharque.",
+    recomendaciones_cuidado: "Si es posible, dar sombra parcial en las horas más calientes del día.",
+    nivel_confianza: 85
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 70,
+    nivel_manchas_hojas: 20,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "amarillento",
+    descripcion_visual: "Hojas algo flácidas, bordes secos y tonos amarillos dispersos.",
+    posibles_problemas: ["Riegos irregulares", "Exposición prolongada al sol sin suficiente agua"],
+    acciones_inmediatas: "Aumentar la frecuencia de riego de forma gradual, sin encharcar.",
+    recomendaciones_cuidado: "Establecer un horario fijo de riego y revisar la humedad del sustrato antes de regar.",
+    nivel_confianza: 88
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 85,
+    nivel_manchas_hojas: 30,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "marron",
+    descripcion_visual: "Gran parte de las hojas se observan secas, quebradizas y de color café.",
+    posibles_problemas: ["Falta de riego prolongada", "Sustrato muy seco o compactado"],
+    acciones_inmediatas: "Retirar hojas completamente secas y rehidratar de forma progresiva.",
+    recomendaciones_cuidado: "Revisar drenaje, cambiar o airear el sustrato y evitar periodos largos sin riego.",
+    nivel_confianza: 92
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 40,
+    nivel_manchas_hojas: 65,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "amarillento",
+    descripcion_visual: "Hojas con manchas irregulares amarillas y algunas zonas necrosadas.",
+    posibles_problemas: ["Deficiencia de nutrientes (nitrógeno, hierro)", "Inicio de enfermedad foliar por hongos"],
+    acciones_inmediatas: "Retirar hojas muy dañadas y evitar mojar el follaje al regar.",
+    recomendaciones_cuidado: "Aplicar fertilizante balanceado y, si empeora, consultar un fitopatólogo o usar fungicida apropiado.",
+    nivel_confianza: 80
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 35,
+    nivel_manchas_hojas: 60,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "Mezcla de hojas verdes con otras manchadas y bordes oscuros.",
+    posibles_problemas: ["Estrés combinado por riego irregular y posible hongo foliar"],
+    acciones_inmediatas: "Mejorar ventilación alrededor de la planta y evitar exceso de humedad en hojas.",
+    recomendaciones_cuidado: "Regular riego, usar sustrato bien drenado y vigilar aparición de nuevas manchas.",
+    nivel_confianza: 78
+  },
+  {
+    estado_general: "daño_fisico",
+    nivel_sequedad: 45,
+    nivel_manchas_hojas: 50,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "Hojas rotas o rasgadas y tallos doblados en algunas zonas.",
+    posibles_problemas: ["Golpes mecánicos", "Viento fuerte o manipulación brusca"],
+    acciones_inmediatas: "Podar hojas muy dañadas y entutorar o sujetar tallos débiles.",
+    recomendaciones_cuidado: "Proteger la planta de golpes, viento excesivo y animales domésticos.",
+    nivel_confianza: 82
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 60,
+    nivel_manchas_hojas: 25,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_claro",
+    descripcion_visual: "Hojas algo caídas y con zonas más claras, sin llegar a secarse del todo.",
+    posibles_problemas: ["Riego insuficiente durante varios días calurosos"],
+    acciones_inmediatas: "Regar de manera uniforme hasta que el sustrato esté húmedo, no encharcado.",
+    recomendaciones_cuidado: "Ajustar la frecuencia de riego según temperatura y tipo de suelo.",
+    nivel_confianza: 84
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 30,
+    nivel_manchas_hojas: 70,
+    presencia_plagas_visible: "si",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "Se observan pequeños puntos oscuros y algunas deformaciones en hojas.",
+    posibles_problemas: ["Ataque de plagas chupadoras", "Presencia de hongo superficial"],
+    acciones_inmediatas: "Revisar el envés de las hojas y, si hay insectos, retirar manualmente o aplicar jabón potásico.",
+    recomendaciones_cuidado: "Mantener la planta limpia, revisar plagas semanalmente y evitar exceso de humedad constante.",
+    nivel_confianza: 86
+  },
+  {
+    estado_general: "saludable",
+    nivel_sequedad: 10,
+    nivel_manchas_hojas: 0,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_intenso",
+    descripcion_visual: "Follaje uniforme, brillante y sin manchas visibles.",
+    posibles_problemas: ["Ninguno aparente en este momento."],
+    acciones_inmediatas: "Continuar monitoreo visual y riego regular.",
+    recomendaciones_cuidado: "Mantener la planta en el mismo lugar si responde bien a luz y riego actuales.",
+    nivel_confianza: 93
+  },
+  {
+    estado_general: "indefinido",
+    nivel_sequedad: 25,
+    nivel_manchas_hojas: 20,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "La planta presenta algunos cambios leves de color sin patrón claro.",
+    posibles_problemas: ["Cambio reciente de ubicación", "Adaptación a nuevas condiciones de luz o riego"],
+    acciones_inmediatas: "Observar la planta durante varios días antes de hacer cambios drásticos.",
+    recomendaciones_cuidado: "Evitar moverla constantemente y mantener un riego estable.",
+    nivel_confianza: 60
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 75,
+    nivel_manchas_hojas: 35,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "marron",
+    descripcion_visual: "Hojas enrolladas hacia adentro y tallos con aspecto deshidratado.",
+    posibles_problemas: ["Riego muy escaso", "Maceta pequeña con poco volumen de sustrato"],
+    acciones_inmediatas: "Incrementar riego poco a poco y valorar trasplante a una maceta más grande.",
+    recomendaciones_cuidado: "Mejorar la capacidad de retención de agua del sustrato y proteger de calor extremo.",
+    nivel_confianza: 88
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 50,
+    nivel_manchas_hojas: 60,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "amarillento",
+    descripcion_visual: "Hojas con mosaicos de colores y pérdida de verde en zonas definidas.",
+    posibles_problemas: ["Posible enfermedad viral o deficiencia nutrimental marcada"],
+    acciones_inmediatas: "Separar la planta de otras para evitar contagio y desinfectar herramientas.",
+    recomendaciones_cuidado: "Consultar a un especialista si el patrón se extiende a hojas nuevas.",
+    nivel_confianza: 72
+  },
+  {
+    estado_general: "daño_fisico",
+    nivel_sequedad: 30,
+    nivel_manchas_hojas: 40,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_claro",
+    descripcion_visual: "Tallitos quebrados y hojas dobladas, pero aún con color aceptable.",
+    posibles_problemas: ["Golpe, caída de la maceta o manejo brusco reciente"],
+    acciones_inmediatas: "Eliminar partes muy dañadas y asegurar la maceta para evitar nuevas caídas.",
+    recomendaciones_cuidado: "Colocarla en un sitio estable lejos de bordes y corrientes de aire fuertes.",
+    nivel_confianza: 80
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 55,
+    nivel_manchas_hojas: 25,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_claro",
+    descripcion_visual: "Hojas con bordes ligeramente secos y aspecto apagado.",
+    posibles_problemas: ["Riego insuficiente o muy espaciado en el tiempo"],
+    acciones_inmediatas: "Ajustar la frecuencia de riego, incrementando ligeramente la cantidad de agua.",
+    recomendaciones_cuidado: "Comprobar con el dedo la humedad del sustrato antes de cada riego.",
+    nivel_confianza: 82
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 45,
+    nivel_manchas_hojas: 55,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "Manchas distribuidas en varias hojas, algunas con borde oscuro.",
+    posibles_problemas: ["Enfermedad foliar inicial", "Exceso de humedad sobre las hojas"],
+    acciones_inmediatas: "Retirar hojas muy afectadas y mejorar la circulación de aire.",
+    recomendaciones_cuidado: "Evitar mojar el follaje al regar y vigilar si aparecen nuevas lesiones.",
+    nivel_confianza: 77
+  },
+  {
+    estado_general: "saludable",
+    nivel_sequedad: 18,
+    nivel_manchas_hojas: 8,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "verde_intenso",
+    descripcion_visual: "Planta compacta, con hojas firmes y color uniforme.",
+    posibles_problemas: ["Solo se observan ligeras variaciones normales de color."],
+    acciones_inmediatas: "Seguir con el mismo manejo y revisar la planta una vez por semana.",
+    recomendaciones_cuidado: "Mantener un calendario de riego y fertilización estable.",
+    nivel_confianza: 89
+  },
+  {
+    estado_general: "indefinido",
+    nivel_sequedad: 35,
+    nivel_manchas_hojas: 25,
+    presencia_plagas_visible: "dudoso",
+    color_hojas_predominante: "mixto",
+    descripcion_visual: "Algunos cambios leves de color, pero sin patrón dominante claro.",
+    posibles_problemas: ["Posible adaptación a nueva luz o temperatura", "Ligero estrés pasajero"],
+    acciones_inmediatas: "Observar evolución durante los próximos días antes de modificar riego o fertilización.",
+    recomendaciones_cuidado: "Registrar cambios en un cuaderno o app para identificar patrones.",
+    nivel_confianza: 58
+  },
+  {
+    estado_general: "estres_hidrico",
+    nivel_sequedad: 65,
+    nivel_manchas_hojas: 30,
+    presencia_plagas_visible: "no",
+    color_hojas_predominante: "marron",
+    descripcion_visual: "Zonas secas visibles en varias hojas, especialmente en puntas y bordes.",
+    posibles_problemas: ["Ambiente muy seco", "Riego insuficiente o viento fuerte constante"],
+    acciones_inmediatas: "Aumentar ligeramente riego y, si es posible, proteger del viento directo.",
+    recomendaciones_cuidado: "Valorar la colocación de una bandeja con agua cerca para aumentar humedad ambiental.",
+    nivel_confianza: 83
+  },
+  {
+    estado_general: "posible_enfermedad",
+    nivel_sequedad: 40,
+    nivel_manchas_hojas: 65,
+    presencia_plagas_visible: "si",
+    color_hojas_predominante: "amarillento",
+    descripcion_visual: "Manchas irregulares, hojas dobladas y pequeños insectos visibles.",
+    posibles_problemas: ["Plagas chupadoras (pulgones, mosca blanca, ácaros)", "Estrés secundario por ataque constante"],
+    acciones_inmediatas: "Aplicar control mecánico (retirar insectos) y usar jabón potásico o aceite de neem según recomendación.",
+    recomendaciones_cuidado: "Revisar semanalmente el envés de las hojas y fortalecer la planta con buen manejo de agua y nutrientes.",
+    nivel_confianza: 88
+  }
+];
+
+
+function formatDemoAnalysis(a) {
+  return (
+    `Estado general: ${a.estado_general}\n` +
+    `Nivel de sequedad: ${a.nivel_sequedad}%\n` +
+    `Nivel de manchas en hojas: ${a.nivel_manchas_hojas}%\n` +
+    `Presencia de plagas visible: ${a.presencia_plagas_visible}\n` +
+    `Color de hojas predominante: ${a.color_hojas_predominante}\n\n` +
+    `Descripción visual: ${a.descripcion_visual}\n\n` +
+    `Posibles problemas:\n- ${a.posibles_problemas.join("\n- ")}\n\n` +
+    `Acciones inmediatas:\n${a.acciones_inmediatas}\n\n` +
+    `Recomendaciones de cuidado:\n${a.recomendaciones_cuidado}\n\n` +
+    `Nivel de confianza del análisis: ${a.nivel_confianza}%`
+  );
+}
+
+/***************************************************
+ * LISTENER DEL BOTÓN PARA ANALIZAR FOTO
+ **************************************************/
+btnAnalyze.addEventListener("click", () => {
+  if (!lastPhotoDataUrl) {
+    analysisOutput.textContent = "Primero toma una foto de la planta.";
+    return;
+  }
+
+  // Elegir un análisis al azar
+  const randomIndex = Math.floor(Math.random() * DEMO_ANALYSES.length);
+  const selected = DEMO_ANALYSES[randomIndex];
+
+  analysisOutput.textContent = formatDemoAnalysis(selected);
+});
+
+  // --- UBICACIÓN / GEOLOCALIZACIÓN + IA CON GROq/Open-Meteo ---
+btnGetLocation.addEventListener("click", () => {
+  locationStatus.textContent = "Obteniendo ubicación... acepta el permiso en tu teléfono.";
+  locationOutput.textContent = "";
+  environmentOutput.textContent = "";
+
+  if (!("geolocation" in navigator)) {
+    locationStatus.textContent = "Tu navegador no soporta ubicación GPS.";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    // ✅ Éxito
+    async (position) => {
+      const { latitude, longitude, accuracy } = position.coords;
+      locationStatus.innerHTML = "<strong>Ubicación obtenida.</strong>";
+
+      // Mostrar coordenadas reales del usuario (aunque el clima sea de la capital)
+      locationOutput.textContent =
+        `Latitud: ${latitude.toFixed(6)}\n` +
+        `Longitud: ${longitude.toFixed(6)}\n` +
+        `Precisión aprox.: ${accuracy.toFixed(1)} metros`;
+
+      // Llamar al backend con Groq + Open-Meteo
+      environmentOutput.textContent =
+        "Consultando clima real de Ciudad de Guatemala y generando análisis técnico...";
+
+      try {
+        const response = await fetch(`${API_BASE}/api/analyze-environment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lat: latitude,
+            lon: longitude
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          console.error("Error en respuesta de backend:", data);
+          environmentOutput.textContent =
+            "No fue posible obtener el análisis del entorno.";
+          return;
+        }
+
+        // Si el backend logró parsear el JSON técnico de Groq
+        if (data.environmentAnalysisJson) {
+          environmentOutput.textContent =
+            JSON.stringify(data.environmentAnalysisJson, null, 2);
+        } else if (data.environmentAnalysisRaw) {
+          // Si por alguna razón no se pudo parsear, mostramos el texto crudo
+          environmentOutput.textContent = data.environmentAnalysisRaw;
+        } else {
+          environmentOutput.textContent =
+            "El servidor no devolvió análisis del entorno.";
+        }
+      } catch (error) {
+        console.error("Error llamando a /api/analyze-environment:", error);
+        environmentOutput.textContent =
+          "Error al conectar con el servidor de IA.";
+      }
+    },
+    // ❌ Error de geolocalización
+    (error) => {
+      console.error("Error al obtener la ubicación:", error);
+      switch (error.code) {
+        case error.PERMISSION_DENIED:
+          locationStatus.textContent =
+            "No se dio permiso para usar la ubicación.";
+          break;
+        case error.POSITION_UNAVAILABLE:
+          locationStatus.textContent =
+            "No se pudo obtener la ubicación.";
+          break;
+        case error.TIMEOUT:
+          locationStatus.textContent =
+            "La petición de ubicación tardó demasiado.";
+          break;
+        default:
+          locationStatus.textContent =
+            "Ocurrió un error al obtener la ubicación.";
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    }
+  );
+});
+
+</script>
+
+  
+</body>
+</html>
